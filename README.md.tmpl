@@ -1,16 +1,77 @@
 # {{ .Title }}
 
-> 默认使用ssh密码连接方式，所以需要下载 
+基于 shell 预处理 + Ansible playbook 的主机批量初始化项目。
 
-## 使用方式
+## 快速开始
+
+1. 安装依赖（RedHat / Ubuntu）：
 
 ```bash
-# 安装依赖
 # redhat
 yum install ansible sshpass -y
-
 # ubuntu
 apt-get update && apt-get install ansible sshpass -y
 ```
 
-客户配置好 `config/config.ini` 文件，然后执行 `bash start.sh` 记可执行
+2. 编辑 `config/config.ini`，填写目标主机（每行一台，格式：`IP 用户名 密码 端口`）：
+
+```bash
+BASE="
+192.168.1.11 root password 22
+"
+```
+
+> 示例 IP / 密码仅用于占位，不要提交真实凭据。
+
+3. 执行：
+
+```bash
+bash start.sh
+```
+
+## 常用命令
+
+| 命令 | 说明 |
+|------|------|
+| `bash start.sh` / `make run` | 校验配置、生成 inventory、执行 playbook |
+| `make lint` | shellcheck / ansible-lint（已安装时执行） |
+| `make verify` | 验收：lint + shell 语法检查 + playbook 语法检查（可用时） |
+| `make generate` | 提示：inventory 在运行时生成，无需静态代码生成 |
+
+## 目录结构
+
+```text
+.
+├── config
+│   ├── config.ini            # 用户填写的主机清单（不提交真实凭据）
+│   ├── config.sh             # 默认变量与正则
+│   ├── parm.sh               # 参数解析
+│   ├── check_config.sh       # 配置校验
+│   └── set_config.sh         # 派生变量
+├── core
+│   ├── common.sh             # 日志工具
+│   └── gen_inventory_file.sh # 生成 inventory
+├── playbooks
+│   ├── site.yml              # Ansible 入口
+│   └── roles/base/tasks/main.yml  # 示例角色
+├── Makefile                  # lint / test / verify / run
+└── start.sh                  # 唯一执行入口
+```
+
+执行顺序由 `start.sh` 固定：加载配置 -> 校验 -> 生成 inventory -> 执行 playbook。详见 `docs/adr/0001-architecture.md`。
+
+## 扩展点
+
+- **新增初始化任务**：在 `playbooks/roles/<role>/tasks/main.yml` 编写任务，并在 `playbooks/site.yml` 的 `roles` 中挂载；不要往 `start.sh` 堆逻辑。
+- **新增默认变量**：放在 `config/config.sh`，派生变量放在 `config/set_config.sh`。
+
+## 常见问题
+
+- **执行报权限/认证失败**：确认 `config/config.ini` 的用户名、密码、端口正确，且已安装 `sshpass`。
+- **找不到 inventory**：`inventory` 是运行时生成的临时文件（`/tmp/inventory.<时间戳>`），不入库属正常现象。
+- **语法检查跳过 ansible**：按快速开始安装 `ansible` 后重跑 `make verify`。
+
+## 规范参考
+
+- Shell 规范：https://google.github.io/styleguide/shellguide.html
+- Ansible 最佳实践：https://docs.ansible.com/ansible/2.8/user_guide/playbooks_best_practices.html

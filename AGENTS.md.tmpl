@@ -1,0 +1,33 @@
+# {{ .Title }}
+
+Ansible 批量初始化项目：通过 shell 预处理配置并生成 inventory，再调用 ansible-playbook 执行初始化。入口：`bash start.sh`。
+
+## 常用命令
+
+- `bash start.sh` / `make run`：校验配置、生成 inventory、执行 playbook
+- `make verify` 验收（shell 语法检查 + 可用的 playbook/lint 检查），提交前必须通过
+- `make lint`：shellcheck / ansible-lint（安装时自动启用）
+
+## 架构边界
+
+- `config/config.ini`：用户填写的主机清单（`IP 用户名 密码 端口`，每行一台）
+- `config/config.sh` / `parm.sh` / `set_config.sh` / `check_config.sh`：默认变量、参数解析、派生变量、配置校验
+- `core/common.sh` / `gen_inventory_file.sh`：日志与 inventory 生成
+- `playbooks/site.yml` -> `playbooks/roles/*`：Ansible 入口与角色任务
+- 执行顺序由 `start.sh` 固定：加载配置 -> 校验 -> 生成 inventory -> 执行 playbook
+
+## 禁区
+
+- 不要改动 `start.sh` 中加载配置的顺序（`config.sh` 必须在 `config.ini` 之前）
+- 不要把真实主机密码提交到 `config/config.ini`，示例 IP/密码仅用于占位
+- 不要在 role 中绕过 inventory 直接写死主机地址
+- 模板渲染变量仅有 `{{ .Title }}`，其余脚本为原样复制
+
+## 验收
+
+改完必须本地通过 `make verify`；涉及 playbook 变更时补充对应 role 任务并验证语法。
+
+## 文档
+
+- `README.md`：快速开始、配置说明与常见问题
+- `docs/adr/`：架构决策记录

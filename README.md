@@ -1,30 +1,23 @@
-# ansible
+# ansible-template
 
-- shell规范： https://google.github.io/styleguide/shellguide.html
-- ansible最佳实践： https://docs.ansible.com/ansible/2.8/user_guide/playbooks_best_practices.html
+cheetah 的 Ansible 模板仓库（`go-cheetah/ansible-template`）。
 
-## 代码目录结构
-
-1. ansible的内容是通过shell去执行ansible，这样可以在执行ansible之前进行基础环境的准备
-2. 当前使用的是配置参数的方式，传参的方式如有需要，可以提issue，我进行补充
+使用方式：
 
 ```bash
-.
-├── config                        # 配置文件目录
-│   ├── check_config.sh           # 检查配置文件是否配置正确
-│   ├── config.ini                # 给用户的配置文件
-│   ├── config.sh                 # 默认配置文件，start.sh的执行顺序在ini之前
-│   └── set_config.sh             # 设置一些根据配置文件获得的变量
-├── core                          # 主要函数内容
-│   ├── common.sh                 # 工具内容，例如日志
-│   └── gen_inventory_file.sh     # 生成inventory内容
-├── inventory                     # 被生成的文件，第一次执行是不存在的
-├── playbooks                     # 剧本内容
-│   ├── site.yml                  # site 文件
-│   └── roles                     # 固定目录roles
-│       └── base                  # demo
-│           └── tasks
-│               └── main.yml
-├── README.md                     # README
-└── start.sh                      # 入口函数
+cheetah create ansible -n <project>
 ```
+
+## 仓库结构说明
+
+- `*.tmpl` 文件在生成时会被渲染（变量：`{{ .Title }}` = 项目名），后缀 `.tmpl` 会被去掉；其余脚本原样复制。
+- `README.md.tmpl` 渲染后是生成项目的 README（生成时覆盖本仓库 README 的复制副本）。
+- `AGENTS.md.tmpl` 渲染后是生成项目的 AI 编码约束（保持 <= 40 行）。
+- `config/config.ini.tmpl` 里的示例 IP/密码仅用于占位；用户应填写目标主机信息且不提交真实凭据。
+
+## 维护约定
+
+- 规范优先落到 Makefile（`lint`/`test`/`verify`/`run`）、CI 与 `docs/adr`，而不是写长文档。
+- `start.sh` 的加载顺序是架构约束，调整前需同步更新 `AGENTS.md` 与 ADR。
+- 本模板为非 Go 项目，不套用 Go 的 lint/测试工具链；`make verify` 以 `bash -n` 为基础，工具可用时补充 shellcheck / ansible-lint / `--syntax-check`。
+- 修改后在本仓库同步 `internal/command/templates/ansible` 克隆，并用 cheetah 生成示例项目跑 `make verify` 验证。
