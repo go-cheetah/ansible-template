@@ -55,10 +55,16 @@ bash start.sh
 │   ├── site.yml              # Ansible 入口
 │   └── roles/base/tasks/main.yml  # 示例角色
 ├── Makefile                  # lint / test / verify / run
+├── docs                      # 文档索引、ADR 与需求三件套
+│   ├── README.md             # 文档索引
+│   ├── adr/                  # 架构决策记录
+│   └── specs/_template/      # 新需求三件套样板（01-spec / 02-tasks / 03-verify）
 └── start.sh                  # 唯一执行入口
 ```
 
 执行顺序由 `start.sh` 固定：加载配置 -> 校验 -> 生成 inventory -> 执行 playbook。详见 `docs/adr/0001-architecture.md`。
+
+新需求从 `docs/specs/_template/` 复制一份到 `docs/specs/<需求名>/`，按 `01-spec.md`、`02-tasks.md`、`03-verify.md` 留痕；用法见 `docs/README.md`。
 
 ## 扩展点
 
